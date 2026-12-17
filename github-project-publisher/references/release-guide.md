@@ -1,45 +1,4 @@
-# README and release writing guide
-
-## README: design from reader tasks
-
-Start with the shortest path from discovery to a verified result. Select sections because the project needs them, not to satisfy a template.
-
-### Opening block
-
-State the project name and one precise sentence answering: what is it, for whom, and what result does it produce? Follow with maturity/status and the most important constraint. Use badges sparingly; every badge must convey maintained, decision-relevant state.
-
-### Recommended information architecture
-
-1. **Overview** — problem, scope, non-goals, and distinguishing approach.
-2. **Quick start** — prerequisites, installation, minimal command/example, and expected observable result.
-3. **Usage** — representative workflows ordered by user importance; link exhaustive API material elsewhere.
-4. **Configuration** — names, types, defaults, precedence, secret-handling, and safe examples.
-5. **Development and validation** — supported toolchain, setup, lint/test/build commands, and contribution route.
-6. **Reproducibility or architecture** — include only if users or reviewers need it; identify inputs, versions, seeds, hardware, datasets, and known sources of variance.
-7. **Limitations and status** — known failure modes, unsupported environments, stability, and compatibility policy.
-8. **Support, security, license, citation, and acknowledgements** — link dedicated files where they exist.
-
-For a library, define the public API and compatibility promise. For a CLI, document command syntax and exit behavior. For a service, document deployment assumptions and health verification. For research software, document method, data provenance, environment capture, reproduction procedure, evaluation definition, and citation.
-
-### Style rules
-
-- Prefer falsifiable, specific claims over promotional adjectives.
-- Keep terminology consistent with code and UI.
-- Use relative repository links and fenced blocks with the correct language identifier.
-- Never put live credentials in examples; use unmistakable placeholders such as `YOUR_API_TOKEN`.
-- Avoid screenshots for information that changes frequently or must be accessible/searchable.
-- Do not claim cross-platform support unless tested or otherwise evidenced.
-- Treat benchmark numbers as incomplete without workload, environment, method, sample count, baseline, and date/revision.
-
-### Bilingual README organization
-
-When maintaining Chinese and English READMEs, keep one complete document per language and reciprocal language links near the title. Preserve the repository's existing default language and filenames; this project uses Chinese `README.md` and English `README.en.md`. Do not rename files merely to match a reference project.
-
-Update both versions for changes to capabilities, installation, commands, defaults, limitations, and project status. Keep technical facts equivalent and preserve literal commands, flags, versions, and identifiers; write natural prose for each audience rather than alternating translations sentence by sentence. Link to the matching language of supporting documentation when available. Audience-specific support links may differ when verified, but do not silently omit a functional limitation or change the supported workflow in one language.
-
-The [English](https://github.com/deepseek-ai/deepseek-harness/blob/master/README.md) and [Chinese](https://github.com/deepseek-ai/deepseek-harness/blob/master/README.zh.md) DeepSeek Harness READMEs illustrate separate complete documents, reciprocal navigation, equivalent run commands, and localized supporting links. Reuse these organization choices, not its product claims, installation commands, support channels, or file naming as universal requirements.
-
-## Release notes: communicate change and consequence
+# Release notes
 
 Derive notes from the candidate range, not memory. Determine the previous release/tag and inspect the diff, merged PRs, issues, commit history, package metadata, and verification results.
 
@@ -110,96 +69,7 @@ Use `首次贡献者` / `New Contributors` only when a first contribution to the
 
 Replace all placeholders with verified candidate facts and remove inapplicable sections before publication. The title theme is bilingual; project names and the version need not be repeated. Repeat categories only when needed, and add verified PR links or contributor credits to individual changes when useful. For a first release without a previous tag, omit the comparison link or link the released source instead of inventing a range.
 
-```markdown
-# vX.Y.Z — 中文主题 / English theme
-
-发布日期 / Release date: YYYY-MM-DD
-发布类型 / Release type: 稳定版 / Stable [或预发布 / or Prerelease; select one]
-
-[中文](#release-zh) | [English](#release-en)
-
-<a id="release-zh"></a>
-
-## 中文
-
-[一两句说明面向哪些用户、主要变化及影响。]
-
-### 本次更新
-
-#### ✨ 新增
-
-- [能力及其用户价值。]
-
-#### 🐛 修复
-
-- [触发条件、原有问题和修复后的行为。]
-
-#### 🔄 变更
-
-- [用户可观察到的变化。]
-
-#### 📚 文档与维护
-
-- [对使用或开发有帮助的文档与维护改进。]
-
-#### 📦 依赖更新
-
-- [相关依赖变更及其兼容性、安全性或使用影响。]
-
-### 兼容性与升级
-[有证据的兼容性要求；如有破坏性变更，说明受影响用户、迁移步骤与回滚注意事项，并将此节前置。]
-[适用的安装或升级命令、资产选择。]
-
-### 已知问题
-[影响、触发条件、规避方式及有效的跟踪链接。]
-
-### 验证
-[对候选版本实际执行的检查及结果；与本次发布相关的未验证事项。]
-
-<a id="release-en"></a>
-
-## English
-
-[One or two sentences matching the Chinese audience, main changes, and impact.]
-
-### What's Changed
-
-#### ✨ Features
-
-- [Capability and user benefit.]
-
-#### 🐛 Fixes
-
-- [Trigger, previous problem, and corrected behavior.]
-
-#### 🔄 Changes
-
-- [User-observable change.]
-
-#### 📚 Docs & Chores
-
-- [Documentation or maintenance improvements relevant to users or developers.]
-
-#### 📦 Dependencies
-
-- [Relevant dependency changes and their compatibility, security, or usage impact.]
-
-### Compatibility and upgrade
-[Evidence-backed requirements; for breaking changes, identify affected users, migration steps, and rollback considerations, and move this section before ordinary changes.]
-[Applicable install or upgrade commands and asset choice.]
-
-### Known issues
-[Impact, conditions, workaround, and valid tracking link.]
-
-### Verification
-[Checks actually run against the candidate and their results; relevant unverified areas.]
-
-### 贡献者 / Contributors
-[可选：经核实的本版本贡献者及个人主页链接；已有行内署名足够时省略。]
-[Optional: verified release contributors and profile links; omit when inline credit suffices.]
-
-**完整变更 / Full Changelog**: [`vPREVIOUS...vX.Y.Z`](https://github.com/OWNER/REPO/compare/vPREVIOUS...vX.Y.Z)
-```
+Use the [bilingual Release template](../templates/release.md).
 
 ### Reference example
 
@@ -219,18 +89,8 @@ Read these contrasts when choosing categories, comparison links, or contributor 
 - **Reason:** The same presentation defaults apply, but the absence of a previous version changes which link can truthfully be provided. The absence of a separate contributor section does not imply missing attribution.
 - **Failure to avoid:** Inventing a `v0.0.0...v1.0.0` range or importing names and PR links from the reference release to make the template look complete.
 
-## Editorial acceptance test
+## Finish the requested review
 
-Before saving either artifact, verify:
+Check navigation and equivalent facts across language blocks, applicable categories, migration guidance, verified comparison range and contributor credit. Confirm filenames, commands, versions and limitations against the candidate. Mark unresolved facts in a local draft.
 
-- a new reader can identify whether the project fits their need;
-- bilingual READMEs have reciprocal language links and equivalent technical facts; bilingual Releases have working language navigation and complete, equivalent language blocks;
-- the first-use procedure is complete and executable;
-- every capability and compatibility claim has evidence;
-- limitations are as visible as strengths;
-- links, anchors, filenames, commands, and versions agree with the candidate revision;
-- release notes include equivalent Chinese and English coverage unless the user explicitly requested another language arrangement;
-- category pairs follow the defaults or an explicit user/repository convention, with irrelevant headings removed;
-- the shared Full Changelog link uses verified release refs when a prior version exists; first-release or unresolved-range exceptions are handled explicitly;
-- contributor and first-time contributor claims are verified, with no private identity disclosure or copied reference-project credits;
-- prose is concise, neutral, grammatical, and free of unexpanded acronyms where the audience may not know them.
+Scan the final title and notes with repeated `--draft` on `privacy_scan.py`. Stop after delivering a requested draft. To publish, follow the [Release procedure](publishing-runbook.md#publish-a-release), including candidate history, asset inspection and remote verification.

@@ -44,14 +44,14 @@ class MachineLocalPathTests(unittest.TestCase):
 
     def test_runtime_and_personal_paths_are_redacted_warnings(self) -> None:
         cases = [
-            (r'python = "C:\Users\ActualPerson\miniconda3\python.exe"', ".py"),
-            (r'{"python": "C:\\Users\\ActualPerson\\python.exe"}', ".json"),
-            ('setwd("D:/research/data")', ".R"),
-            ('R = "C:/Program Files/R/R-4.4.0/bin/Rscript.exe"', ".toml"),
-            ('python = "/home/actualperson/venv/bin/python"', ".sh"),
-            ('data = "/Users/实际用户/private/data.csv"', ".R"),
-            ('R = "/opt/R/4.4/bin/Rscript"', ".yaml"),
-            ('python = "/usr/local/bin/python3.12"', ".sh"),
+            (r'python = "C' r':\Users\ActualPerson\miniconda3\python.exe"', ".py"),
+            (r'{"python": "C' r':\\Users\\ActualPerson\\python.exe"}', ".json"),
+            ('setwd("D' r':/research/data")', ".R"),
+            ('R = "C' r':/Program Files/R/R-4.4.0/bin/Rscript.exe"', ".toml"),
+            ('python = "/' 'home/actualperson/venv/bin/python"', ".sh"),
+            ('data = "/' 'Users/实际用户/private/data.csv"', ".R"),
+            ('R = "/' 'opt/R/4.4/bin/Rscript"', ".yaml"),
+            ('python = "/' 'usr/local/bin/python3.12"', ".sh"),
         ]
         for text, suffix in cases:
             with self.subTest(text=text):
@@ -67,22 +67,22 @@ class MachineLocalPathTests(unittest.TestCase):
             '#!/usr/bin/env python3', 'root = "/app/data"',
             'python = sys.executable', 'data = "./data/input.csv"',
             'python = "$HOME/.venv/bin/python"',
-            'https://example.org/home/user/data',
+            'https://example.org/' 'home/user/data',
         ]:
             with self.subTest(text=text):
                 self.assertEqual(self.scan(text), [])
-        for text in [r'C:\path\to\python.exe', r'C:\Users\username\project', '/home/example-user/project']:
+        for text in [r'C' r':\path\to\python.exe', r'C' r':\Users\username\project', '/' 'home/example-user/project']:
             with self.subTest(text=text):
                 self.assertEqual(self.scan(text, ".md"), [])
-        self.assertEqual(len(self.scan(r'C:\Users\username\project')), 1)
+        self.assertEqual(len(self.scan(r'C' r':\Users\username\project')), 1)
 
     def test_history_paths_are_advisory_without_weakening_secret_checks(self) -> None:
-        findings = self.scan('root = "/home/actualperson/project"', prefix="history-")
+        findings = self.scan('root = "/' 'home/actualperson/project"', prefix="history-")
         self.assertEqual(findings[0].severity, "advisory")
         self.assertEqual(findings[0].code, "history-machine-local-path")
         all_findings: list = []
         preflight.scan_text_lines(
-            ['root = "/home/actualperson/project"', '-----BEGIN PRIVATE KEY-----'],
+            ['root = "/' 'home/actualperson/project"', '-----BEGIN PRIVATE KEY-----'],
             "history:example:task.py", ".py", all_findings, "history-",
         )
         self.assertTrue(any(item.code == "history-private-key" and item.severity == "blocker" for item in all_findings))
@@ -92,7 +92,7 @@ class MachineLocalPathTests(unittest.TestCase):
             root = Path(directory)
             make_repository(root, NOREPLY)
             script = root / "analysis.R"
-            script.write_text('setwd("D:/research/data")\n', encoding="utf-8")
+            script.write_text('setwd("D' r':/research/data")\n', encoding="utf-8")
             _, findings = preflight.inspect_repository(root)
             self.assertTrue(any(item.code == "machine-local-path" and item.path == "analysis.R" for item in findings))
             run_git(root, "add", "--", "analysis.R")
@@ -104,7 +104,7 @@ class MachineLocalPathTests(unittest.TestCase):
             path_findings = [item for item in findings if item.code.endswith("machine-local-path")]
             self.assertEqual(len(path_findings), 1)
             self.assertEqual(path_findings[0].severity, "advisory")
-            self.assertNotIn("D:/research/data", repr(path_findings))
+            self.assertNotIn("D" r":/research/data", repr(path_findings))
 
 
 class PreflightIdentityTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 # GitHub publishing runbook
 
-Use this runbook only for external repository, push, Tag, visibility, or Release operations.
+Read only the sections for the requested operation. For an existing asset comparison, jump to [Verify asset digests](#verify-asset-digests). For PRs see [PR review](pr-guide.md).
 
 ## GitHub CLI guidance
 
@@ -10,14 +10,13 @@ If command syntax, output, or pagination needs clarification, consult the availa
 
 ## Verify destination and candidate
 
-Resolve the authenticated account, owner/repository, destination existence and visibility, default branch, current remote URL, candidate refs, and whether the destination contains history. Never expose a token or embed one in a remote URL.
+Keep command output private. Resolve the authenticated account, owner/repository, destination existence and visibility, default branch, current remote URL, candidate refs, and whether the destination contains history. Never expose a token or embed one in a remote URL.
 
 ```sh
 git rev-parse --show-toplevel
 git status --short --branch
-git remote -v
 git rev-parse HEAD
-gh auth status
+gh api user --jq .login
 ```
 
 For an existing destination:
@@ -29,10 +28,10 @@ git ls-remote https://github.com/OWNER/REPO.git
 
 Stop if identity, ownership, visibility, or history conflicts with the user's intent. Apply [identity-policy.md](identity-policy.md) only if the workflow will create a commit or annotated Tag.
 
-After any commit has been created, run the final push gate against the exact committed refs once its inputs are stable:
+Before exposing committed content, run the final check on the exact refs once their inputs are stable. Include final public drafts when applicable.
 
 ```sh
-python scripts/preflight.py <repository> --committed-only --ref BRANCH
+python scripts/preflight.py <repository> --committed-only --ref refs/heads/BRANCH --format json > PRIVATE/history.json
 ```
 
 Repeat `--ref` for every ref in the planned push. The default identity report preserves collaborative provenance. Apply the selected identity policy at the commit gate when creating a new commit; pushing existing commits alone does not require a new identity choice. Reuse this result while the reported ref OIDs, identity policy, relevant configuration, and candidate assets remain unchanged. A clean already committed tree needs no synthetic commit.
@@ -50,13 +49,19 @@ git ls-remote origin
 
 For a destination intended to remain private, use the requested private visibility without adding a public-conversion gate. Preserve an existing repository's visibility. If `origin` already exists, do not replace it silently; use another remote name or obtain explicit authorization.
 
-Push only the intended branch or refs, without force:
+### Preview and verify a push
+
+Use a trusted checkout with reviewed Git hooks, transport and configuration. Obtain authorization for the destination before contacting it. Substitute the exact approved URL, branch and a private directory outside the repository. Save JSON as UTF-8. Use the [evidence checklist](verification.md) for each action.
 
 ```sh
-git push --set-upstream origin BRANCH
+python scripts/push_guard.py REPO --remote origin --url https://github.com/OWNER/REPO.git --ref refs/heads/BRANCH --report PRIVATE/history.json > PRIVATE/preview.json
+python scripts/verify_plan.py push --phase before --repository REPO --evidence PRIVATE/checks.json
+python scripts/push_guard.py REPO --remote origin --url https://github.com/OWNER/REPO.git --ref refs/heads/BRANCH --report PRIVATE/history.json --apply-plan PLAN_SHA256 --evidence PRIVATE/checks.json > PRIVATE/result.json
 ```
 
-Do not push all branches or Tags by default. After push, fetch or view the remote ref and compare its object ID with the preflight candidate. Do not repeat unchanged local scans merely because the push completed.
+Preview contacts the remote. Repeat `--ref` for every mapping, optionally `refs/heads/SOURCE:refs/heads/TARGET`. Check the planned targets and authorization, then supply the exact `plan_sha256`. Apply repeats the dry run, pins reviewed object IDs, disables implicit Tags and submodule pushes, requests atomic updates without force and compares remote IDs. Record the verified result for the after check. No upstream is installed.
+
+Require one matching fetch and push URL, standard GitHub HTTPS or SSH (git@github.com form), or an isolated local test directory. Stop on mirror mode, unsupported transport, scope drift, unresolved history warnings or incomplete scans including uninspected binaries. Do not bypass a failed guard. Inspect actual remote state privately before retrying any interrupted operation.
 
 For a newly created private destination that may become public, clone it into an isolated temporary directory and verify the expected refs, checkout, and publication content. This remote verification replaces another identical local scan. Remove the temporary clone afterward.
 
@@ -70,16 +75,26 @@ Use this path when the user asks to keep the candidate private until remote vali
 4. After approval, recheck the formal destination and publish through its established workflow. Check the actual public refs, Release target, and assets against the approved candidate. If the workflow needs a different candidate commit or asset before publication, rerun the checks affected by the change and request approval for the revised candidate before exposing it. Verify the public result after the operation.
 5. Retain the private staging repository by default so it can be reused. Delete a remote staging repository or its refs only when the user explicitly authorizes that exact cleanup and the formal update has been verified.
 
+## Review public drafts
+
+Check proposed names, titles, bodies, footers and asset contents before any external operation. Include local text files with repeated `--draft` on preflight. Use the checked files for publication. Any edit requires a new check. Never upload unchecked content to a draft. Use [the PR template](../templates/pull-request.md) when applicable and verify the base, head and audience.
+
 ## Publish a Release
 
-Identify the previous release and candidate range. Confirm version policy, exact target commit, notes, and draft/pre-release/stable state. Prefer reviewed notes from a local Markdown file. When assets are attached, create a draft first:
+Apply the [Release guide](release-guide.md) when writing or revising notes. Identify the previous release and candidate range. Confirm version policy, exact target commit, notes, and draft/pre-release/stable state. Prefer reviewed notes from a local Markdown file. When assets are attached, create a draft first:
 
 ```sh
-gh release create TAG --repo OWNER/REPO --target COMMIT --title "TITLE" --notes-file RELEASE_NOTES.md --draft
+gh release create TAG --repo OWNER/REPO --target COMMIT --title "TITLE" --notes-file CHECKED_VERSION_ONLY.md --draft
 gh release view TAG --repo OWNER/REPO --json tagName,isDraft,isPrerelease,url
 ```
 
 Do not release an ambiguous branch tip, reuse a published version, or attach an artifact whose build revision or provenance is unknown.
+
+## Verify asset digests
+
+For a comparison alone, verify access to the intended owner, repository and Tag. Read only the Release metadata and specified files. Stop after reporting the comparison. This check cannot establish privacy, provenance or permission to publish.
+
+For the final check, use an existing verified Tag, save JSON with `--format json` and follow the [refresh and inventory rules](verification.md#revalidate-each-stage). If the Tag does not exist yet, finish the authorized Tag workflow first. Never infer that a failed lookup means there are no assets.
 
 For every user-supplied asset, compare the local SHA-256 with GitHub's remote digest:
 

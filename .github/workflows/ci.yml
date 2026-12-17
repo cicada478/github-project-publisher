@@ -25,7 +25,9 @@ jobs:
         with:
           python-version: "3.10"
       - name: Compile scripts
-        run: python -m py_compile github-project-publisher/scripts/preflight.py github-project-publisher/scripts/release_integrity.py evals/run_skill_evals.py
+        run: python -m compileall -q github-project-publisher/scripts evals
+      - name: Check bilingual README structure
+        run: python github-project-publisher/scripts/documentation_check.py . --profile ai-skill
       - name: Run unit tests
         run: python -m unittest discover -s github-project-publisher/tests -v
       - name: Validate behavior-eval corpus

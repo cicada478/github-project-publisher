@@ -1,3 +1,164 @@
+# v0.5.0 — 发布前隐私审查与统一文档规范 / Pre-publication privacy checks and document standards
+
+**状态 / Status** · 本地候选版本，尚未发布 / Local candidate, unpublished
+
+[中文](#v050-zh) | [English](#v050-en)
+
+<a id="v050-zh"></a>
+
+## 中文
+
+本版将格式审查和隐私审查写入同一套发布操作手册。项目作者可以核对发布范围、实际执行的检查和仍需判断的风险。现有用户升级前请检查依赖报告字段的自动化脚本。
+
+### 本次更新
+
+#### 🔒 安全
+
+- 为完整项目审查增加 `worktree_fingerprint`。验收重新核对非忽略候选文件的集合、内容、模式和符号链接目标，以及暂存区与 HEAD。新增、替换或删除文件后，旧审查记录不能继续证明当前状态。
+- 普通提交验收对照预审暂存区核对实际文件树、父提交、身份策略和完整说明字节。保留首次提交路径，合并提交和改写提交需另行审查。
+- 将 Release 证据绑定到仓库、Release ID、Tag 对象、目标提交、附件 ID 与本地和远端 SHA-256。验收显式联网复查，附件变动或查询不完整时暂停。
+- 二进制专项复核记录绑定检查范围、规则、路径、字节数、内容摘要及适用的 Git Blob。保留人工复核提示，未覆盖的历史文件仍会阻断。多处赋值不能用一次模糊误报确认整体放行。
+- 明确冲突处理顺序。隐私、安全与授权始终优先，其后依次为结果可验证、表达统一、按需执行。报告脱敏、权限和必要检查不得因格式或效率要求而减免。
+- 新增 `push_guard.py`。核对单一推送目标、完整引用和预检对象，拒绝镜像与不一致的 URL。以对象 ID 固定来源，关闭自动跟随 Tag 和递归推送子模块。正式推送前重新预演，核对计划摘要及证据，原子、非强制推送后比对远端对象。
+- 分别核对仓库配置邮箱、Git 生效的作者与提交者邮箱，以及新对象记录的作者、提交者或附注 Tag 创建者邮箱。新增 `--before-tag`、`--new-commit`、`--new-tag`。既有协作者身份按历史策略处理。
+- 在待发布引用的历史文件之外，检查可达提交的标题与正文、选中的附注 Tag 说明、引用名称和历史文件名。相同内容采用过不同文件名时，分别应用对应规则。检查绑定到解析后的对象 ID，扫描过程中引用变化会阻断。
+- 新增可重复的 `--draft FILE`，在 Commit、Tag、PR、Release 或报告公开前检查最终草稿，记录 SHA-256。改写正文、标题或自动添加页脚后应重新检查。
+- 报告默认隐藏绝对根目录、文件名、分支、引用和附件名称。错误输出不再附带本地文件异常详情。标识可关联，外发前仍需复核。
+- 浅克隆历史不完整、必要文本无法解码、对象缺失或草稿不可读时停止。非文本附件仍需单独检查，摘要一致只能确认内容一致。
+- 局部检查只对所选输入有效。任务从文案准备扩展到提交、推送或公开时，必须追加对应检查。遇到授权未定、必要检查未完成或风险未排除时，暂停受影响的操作。文件角色、路径、摘要、暂存区指纹、引用对象、身份策略、目标或远端状态变化时，重新验证受影响的部分。
+
+#### ✨ 新增
+
+- 新增 `verify_plan.py` 和验收指南，按操作生成证据模板，分操作前、操作后核对摘要和适用的文件、暂存区、引用、身份、推送结果与附件报告。人工授权和内容判断需另有可信记录。
+- 新增中英文审查建议、分范围状态及双语 README 实测示例。`--reviews` 显式读取私有误报复核记录，绑定规则、位置和内容，保留提示，拒绝过期记录。
+- 单独审查 Agent、MCP、编辑器、虚拟环境、Notebook、开发记录及常见本地服务地址，区分共享设置与个人状态。
+- 新增 Markdown 预检输出和统一报告模板，明确范围与证据、阻断、警告、提示、未验证项和下一步。JSON 增加 `status`、`counts`、消息计数和草稿摘要。
+- 新增六类 README 模板、章节适用条件和结构检查脚本。检查标题顺序、必需章节、相对链接、语言互链、命令块与版本差异，支持英文主文档搭配中文译本。
+- 在 `SKILL.md` 增加任务决策表，按实际操作列出要查阅的章节、必做检查和结束条件。`task_plan.py` 为组合任务合并所需指南，逐项保留检查要求。例如 `readme-write commit push` 同时覆盖文档、提交和推送。清单仅用于规划，不执行检查、不授予权限。
+- `privacy_scan.py` 可在非 Git 目录独立运行。`--file` 检查所选文本及文件名、类型和配置目录，`--draft` 检查拟公开正文。两者可重复或混用，按输入编号记录 SHA-256，支持文本、JSON、Markdown 和 `--strict`。遇到缺失、不可读、符号链接或超限输入会停止，默认报告不包含本地路径。
+
+#### 🐛 修复
+
+- 按解析后的完整字段检查嵌套、重复、转义及换行 JSON 数据。补查 YAML 含空格的常见标量和多行值。复杂 YAML 保留复核要求。CSV、TSV 区分个人联系方式、网络地址和设备地址，减少回环地址与示例邮箱误报。
+- README 不再将纯 HTML 注释、空标签、分隔线、空代码块和常见待填写提示视为有效步骤。验收也会用选定项目类型重新检查文档。
+- 分开处理不涉及 Release、现有 Release 明确无附件和无法确认附件范围三种情况。公开与暂存任务需要记录清单依据。
+- 增补 JSON 中转义的私钥、中文紧邻的密钥和路径、文件 URI、JWT、签名链接、YAML 多行值和表格中的个人信息列。减少配置变量、已脱敏值、CI 引用、拼接标签和日志术语误报。
+- 区分未运行、不适用、未完成及检查结果。仅审查提交时隔离无关工作区变化。附件列表缺失或格式异常时停止，只有明确的空列表才视为无附件。
+- README 识别未填模板、安装和首次运行缺项、无效本地锚点、双语示例与许可证差异。提供六类 `--profile` 检查，CI 使用 AI Skill 类型。
+- 覆盖带服务前缀的密钥赋值、引号包裹的 JSON 键、常见 AI 服务密钥特征和带字面量默认值的环境变量读取。补充 UTF-8 BOM、UTF-16 和带 BOM 的 UTF-32 处理。
+- 减少环境变量引用、明确占位符及空白示例配置的误报。示例文件仍扫描内容。工作区已删除的跟踪文件由暂存区和历史检查覆盖。
+- README 的预期结果可采用独立小节或带明确标签的行内表述。空白结果小节不再通过检查。
+
+#### 🔄 变更
+
+- 预检及局部扫描新增退出码 `3` 和 `incomplete` 状态。更新调用方以阻止任何非零结果继续发布。验收逐项区分程序比较、人工记录、复用、不适用与缺失或无效证据。历史报告应重新生成。待发布历史中有本机路径提示时，须在对外操作前逐项复核，并记录对应操作、受众、报告摘要和脱敏依据。
+- 历史扫描批量读取 Git 对象，同一内容复用读取结果，按路径保留检查。禁用替换对象。自动推送要求完整通过历史检查，未检查的二进制内容、非标准目标或不支持原子推送的环境会停止。
+- 保留 `preflight.py` 入口，将 Git 历史、隐私规则、文档检查、报告输出拆为独立模块。发布流程保留暂存区和推送前两次检查、授权边界、私有验证与附件摘要比对。
+- 明确程序、Agent 和作者的职责。保留双语 Release 分类与顺序，将模板扩展到 Commit、PR 和报告。重排双语 README，提前展示首次使用和预期结果。
+- 在双语 README 中逐项说明隐私优先、表达统一、结果可验证和按需执行。拆分 `writing-guide.md`，按需查阅 `readme-guide.md`、`pr-guide.md` 和 `release-guide.md`。撰写文案、创建对象和实际发布各有明确边界。
+
+#### 📚 文档与维护
+
+- 内部验收规范明确结论的有效范围。补充复核记录、提交说明字节、Release 刷新与不适用操作指南。新增跨阶段回归，包括旧证据失效、真实本地推送与模拟 GitHub 附件响应。
+- 将隐私指南迁至 `references/privacy-review.md`，补充 `environment-review.md`。CI 增加 README 检查并编译全部脚本。新增合成凭证、临时仓库、脱敏输出和双语文档回归测试。
+- 增加任务组合、公开操作必查项、文件与草稿隔离、无 Git 环境、摘要变化和检查失败的回归测试。测试还会阻止局部检查意外启动子进程或访问网络。
+
+### 升级与版本选择
+
+整体替换 Skill 目录。重新生成私有验收清单。提交说明使用 LF 和末尾换行。二进制专项记录通过 `--binary-reviews` 提供。验收附件时使用 `--refresh-assets`，提前准备已核实的 Tag。确认没有 Release 的暂存或转公开任务可用 `--no-release` 配合清单记录。默认报告根目录改为 `.`，`publication_ref_oids` 的键、文件位置和附件名称改用短标识。依赖原始名称的工具应迁移到对象 ID、摘要和标识。仅在私下定位文件时使用 `--local-paths`。文档检查器可独立运行。
+
+选择 **v0.5.0** 是因为本次引入了成套新功能，并调整了报告接口。进入 **v1.0** 前，建议先验证不同类型项目的漏报与误报，确定命令行、报告字段及模板的兼容承诺和迁移规则。架构调整本身不能证明这些接口已经稳定。
+
+### 验证
+
+本地验证范围见下方共享记录。未创建本版本 Tag，完整比较链接待版本引用核实后补充。
+
+<a id="v050-en"></a>
+
+## English
+
+This version puts privacy and editorial checks in one publishing playbook. Authors can review the candidate, the checks actually run and the decisions still open. Review integrations that consume report fields before upgrading.
+
+### What's Changed
+
+#### 🔒 Security
+
+- Add `worktree_fingerprint` for candidate membership, bytes, modes and link targets. Recheck the worktree, index and HEAD. Reject stale audits after additions, replacements or deletions.
+- Compare the actual ordinary commit tree, parent, identity policy and exact message bytes with the reviewed inputs. Support initial commits. Review merges and amends separately.
+- Bind Release evidence to repository, Release ID, Tag object, commit, asset IDs and both SHA-256 values. Require a fresh online comparison. Changed assets and incomplete lookups stop acceptance.
+- Bind format-specific reviews to scope, rules, path, size, digest and Git Blob where applicable. Keep an advisory per recorded decision. Uncovered history remains incomplete. Prevent one generic exception from clearing multiple assignments.
+- Prioritize privacy, safety and authorization over verifiability, consistency and efficiency, in that order. Preserve redaction and required checks in every mode.
+- Add `push_guard.py` to check one destination, full refs and reviewed object IDs. Reject mirrors and conflicting URLs. Pin sources, disable implicit Tags and recursive submodule pushes, repeat the preview, check the plan digest and evidence, then compare remote IDs after an atomic non-force push.
+- Compare configured email, effective author and committer emails, and the emails actually recorded for authors, committers and taggers. Add `--before-tag`, `--new-commit` and `--new-tag`. Keep existing collaborators under the history policy.
+- Inspect reachable commit subjects and bodies, selected annotated Tag messages, ref names and historical filenames alongside file contents. Apply path rules to each alias of a shared Blob. Pin scans to resolved object IDs and stop if refs move during review.
+- Repeat `--draft FILE` to check the exact proposed text before creating a commit, Tag, PR, Release or public report. Record SHA-256 and recheck after edits or generated footers.
+- Mask repository roots, file, branch, ref and asset names by default. Omit local file exception details from diagnostics. Review even masked reports before sharing because identifiers remain linkable.
+- Stop on shallow history, undecodable required text, missing objects or unreadable drafts. Inspect non-text assets separately. Matching digests only establish byte identity.
+- Limit each result to its reviewed inputs. When writing expands to a commit, push or public disclosure, add the required checks for that operation. Pause affected actions when authority, required evidence or risks remain unresolved. Recheck affected work when roles, paths, digests, index fingerprints, ref objects, identity policy, destination or remote state change.
+
+#### ✨ Features
+
+- Add `verify_plan.py` and a checklist guide. Generate evidence templates per action and verify digests, applicable files, index, refs, identities, push results and asset reports before or after execution. Human decisions and authorization still need trusted records.
+- Add English and Chinese advice, scope-specific states and reproducible examples in both READMEs. Explicit private `--reviews` records bind to rules, locations and content. Retain advisories and reject stale records.
+- Review agent, MCP, editor, virtual environment, notebook and development history files and common local endpoints. Distinguish shared settings from personal state.
+- Add Markdown preflight output and a report template covering scope, evidence, blockers, warnings, advisories, omissions and next steps. JSON adds `status`, `counts`, message counts and draft digests.
+- Add six README profiles, section applicability rules and a checker for required headings, order, relative links, language navigation, command blocks and version differences. English primary documents with Chinese translations are supported.
+- The task decision table in `SKILL.md` maps actual operations to relevant sections, required checks and stopping points. `task_plan.py` combines guides while retaining requirements for each action. For example, `readme-write commit push` covers documentation, committing and pushing. The plan neither executes checks nor grants permission.
+- Run `privacy_scan.py` outside Git. `--file` includes text, name, type and configuration directory rules. `--draft` checks the proposed text. Repeat or combine flags to get a SHA-256 per numbered input. Text, JSON, Markdown and `--strict` are supported. Missing, unreadable, symlinked or oversized inputs stop the check. Reports omit local paths by default.
+
+#### 🐛 Fixes
+
+- Check full decoded values in nested, duplicate, escaped and multiline JSON fields. Inspect common YAML scalars with spaces and multiline values. Flag complex cases for review. Separate contact, network and device columns in CSV and TSV and reduce loopback and example email false alarms.
+- Exclude invisible comments, empty tags, separators, empty code blocks and common prompts from README step completion. Recheck the selected documentation profile at acceptance.
+- Separate an out-of-scope Release, an existing Release with no assets and unavailable asset metadata. Require inventory evidence for public conversion and staging.
+- Detect escaped private keys in JSON, keys and paths next to Chinese text, file URIs, JWTs, signed URLs, YAML blocks and personal data columns. Reduce false alarms from configuration references, redactions, CI expressions, concatenated labels and logging terminology.
+- Distinguish skipped, inapplicable and incomplete checks from completed results. Isolate committed-only scans from unrelated local edits. Reject missing or malformed asset lists. Require an explicit empty list for no assets.
+- Check README template remnants, installation and first-run steps, local anchors, translated examples and license mismatches. Support six profiles via `--profile` and use the AI Skill profile in CI.
+- Detect provider-prefixed assignments, quoted JSON keys, common AI key patterns and literal fallbacks in environment lookups. Handle UTF-8 BOM, UTF-16 and BOM-marked UTF-32.
+- Reduce false alarms on environment references, clear placeholders and empty sample configurations. Sample contents still undergo inspection. Files deleted from the working tree remain covered by index and history checks.
+- Accept an explicit inline expected result or a dedicated subsection. Empty result headings no longer pass the README check.
+
+#### 🔄 Changes
+
+- Add exit code `3` and `incomplete` status to preflight and selected scans. Stop on all nonzero results. Distinguish program comparisons, human records, reused evidence, exclusions and missing or invalid items. Regenerate old reports. Review historical machine paths before disclosure and record the action, audience, report digest and redacted rationale.
+- Batch Git object reads and reuse content across aliases while checking each path. Disable replacement objects. Guarded pushes require a passed history scan. Uninspected binaries, unsupported destinations and unavailable atomic updates stop the operation.
+- Keep the `preflight.py` entry point and separate Git history, privacy, documentation and reporting modules. Retain both publication checks, authorization boundaries, private verification and asset integrity checks.
+- Assign distinct responsibilities to scripts, agents and authors. Preserve bilingual Release categories and order. Extend templates to commits, PRs and reports. Move first use and expected results up in both READMEs.
+- Document privacy first, consistent writing, verifiable results and work on demand in both READMEs. Split `writing-guide.md` into `readme-guide.md`, `pr-guide.md` and `release-guide.md`. Distinguish writing a draft, creating an object and publishing it.
+
+#### 📚 Docs & Chores
+
+- Define the scope and validity of every decision. Document binary reviews, exact commit messages, Release refreshes and exclusions. Add cross-stage regression coverage for stale evidence, real local pushes and simulated GitHub asset responses.
+- Move the privacy guide to `references/privacy-review.md` and add `environment-review.md`. CI checks README structure and compiles all scripts. Add regression tests for synthetic credentials, temporary repositories, masked output and bilingual documentation.
+- Add regression coverage for combined tasks, mandatory disclosure checks, file and draft isolation, Git-free execution, digest changes and incomplete checks. Tests also guard against unexpected subprocesses and network access during narrow checks.
+
+### Upgrade and version choice
+
+Replace the entire Skill folder. Regenerate private manifests. Use LF and a final newline for messages. Supply `--binary-reviews` for inspected binaries. Use `--refresh-assets` with an existing verified Tag. For staging or public conversion without Releases use `--no-release` with inventory evidence. The report root is now `.`. Keys of `publication_ref_oids`, file locations and asset names use short labels. Migrate integrations to object IDs, digests and labels. Use `--local-paths` only for private file triage. The documentation checker also runs independently.
+
+**v0.5.0** introduces a coordinated set of features and changes the reporting interface. Before **v1.0**, evaluate false positives and misses across project types and define compatibility and migration commitments for the CLI, report fields and templates. An architectural change alone cannot establish that stability.
+
+### Verification
+
+See the shared local verification record below. The comparison link awaits verification of the release refs. No Tag has been created for this candidate.
+
+### 验证记录 / Verification record
+
+| 项目 / Check | 结果 / Result |
+| --- | --- |
+| Windows · Python 3.14.7 · 单元测试 / Unit tests | 89 项通过 / 89 passed |
+| Skill 结构与双语 README / Skill structure and bilingual README | 通过 / Passed |
+| 任务清单与局部检查 / Task plans and selected inputs | 17 种操作，覆盖组合任务与范围隔离 / 17 actions with composition and scope tests |
+| 交互语料结构 / Interaction corpus structure | 15 个场景通过 / 15 cases passed |
+| 临时克隆中的暂存区与提交草稿 / Index and draft in a temporary clone | 52 个文件，0 阻断，1 项工作区变更警告 / 52 files, 0 blockers, 1 worktree-change warning |
+| 临时提交后严格预检 / Strict preflight after a temporary commit | 18 条提交说明，0 阻断，0 警告，34 条历史路径提示 / 18 commit messages, 0 blockers, 0 warnings, 34 historical path advisories |
+| 本地裸仓库推送 / Local bare destination | 开启自动跟随 Tag 后只更新已审查主分支 / Only the reviewed main branch updated with automatic Tag following configured |
+| 历史读取样本 / History sample | Windows，104 个小型 Blob，仅提交范围，单次 1.34 秒 / Windows, 104 small Blobs, committed-only, single run of 1.34 s |
+| 隔离验收 / Isolated acceptance | 提交前后核对、全新克隆、临时 Skill 压缩包完整性通过 / Pre- and post-commit checks, fresh checkout and temporary Skill archive integrity passed |
+| 真实模型评估、远端发布、附件上传 / Live model evals, remote publishing, asset upload | 未执行 / Not run |
+
+---
+
 # v0.4.5 — 公开更新前的私有暂存 / Private staging before public updates
 
 [中文](#v045-zh) | [English](#v045-en)

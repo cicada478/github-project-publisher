@@ -1,6 +1,6 @@
 # Professional commit convention
 
-This profile refines the supplied `commit规范.md` into a self-contained Conventional Commits policy. A repository's documented policy and configured lint rules take precedence when they deliberately differ.
+Use the [Commit template](../templates/commit.md) and scan the final message with `--draft` before committing. A repository's documented policy and configured lint rules take precedence when they deliberately differ.
 
 ## Canonical form
 
@@ -118,6 +118,10 @@ Semantic Versioning mapping applies only when the project has adopted SemVer and
 - `feat` corresponds to a minor change;
 - any type with a breaking change corresponds to a major change.
 
+## Message only
+
+Base the draft on the supplied change or relevant diff. Apply the format above and scan the exact text with `python scripts/privacy_scan.py --draft <message-file>`. Stop at the draft. Do not stage files or change identity for a writing request.
+
 ## Commit construction procedure
 
 1. Inspect `git status`, the unstaged diff, and untracked files.
@@ -126,10 +130,12 @@ Semantic Versioning mapping applies only when the project has adopted SemVer and
 4. Choose the type from behavior and intent; choose a stable scope only when useful.
 5. Draft the subject from the staged result. Apply the emoji presentation profile when repository policy allows it. Add rationale, migration, issue references, or breaking-change metadata only when evidenced.
 6. Run the repository's commit-message validation if configured. Otherwise check this profile manually.
-7. Run `python scripts/preflight.py <repository> --staged-only --identity-policy <selected-policy>` after staging. Block on sensitive findings or incomplete scans. Record the `index_fingerprint`, inspect the staged diff without exposing sensitive values, and complete relevant project checks; worktree checks alone do not validate different staged content. Confirm the index fingerprint is unchanged immediately before committing; rerun affected checks if it changes.
+7. Run `python scripts/preflight.py <repository> --staged-only --identity-policy <selected-policy> --draft <message-file>` after staging. Block on sensitive findings or incomplete scans. Record the `index_fingerprint`, inspect the staged diff without exposing sensitive values, and complete relevant project checks; worktree checks alone do not validate different staged content. Confirm the index fingerprint is unchanged immediately before committing; rerun affected checks if it changes.
 8. After committing, inspect `git show --stat --oneline --decorate HEAD` and verify that the commit contains the intended files and message.
 
 Do not use `git add -A`, amend, interactive rebase, or history rewriting to enforce this convention when unrelated user work or published history may be affected. Ask before installing Commitizen, commitlint, hooks, or other persistent tooling.
+
+Apply the [three identity checks](identity-policy.md#three-identity-checks) before and after creation. Keep Git output private.
 
 ## Sources
 

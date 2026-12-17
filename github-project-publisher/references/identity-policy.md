@@ -18,14 +18,20 @@ git config --local user.name "$ACCOUNT_LOGIN"
 git config --local user.email "${ACCOUNT_ID}+${ACCOUNT_LOGIN}@users.noreply.github.com"
 ```
 
-Run preflight with the matching policy:
+For a new commit, use the selected policy with its final message file. For an annotated Tag, check the target with `--before-tag --committed-only --ref <target> --identity-policy <policy> --draft <message-file>` and verify the resulting Tag before any push.
 
 ```sh
-python scripts/preflight.py <repository> --staged-only --identity-policy noreply
-python scripts/preflight.py <repository> --staged-only --identity-policy configured
+python scripts/preflight.py <repository> --staged-only --identity-policy noreply --draft <message-file>
+python scripts/preflight.py <repository> --staged-only --identity-policy configured --draft <message-file>
 ```
 
 The `noreply` policy verifies ownership against `gh api user`. Trusted offline CI may provide both `--expected-github-id` and `--expected-github-login`. Never derive those values from the commits being checked. The `configured` policy accepts the explicitly selected repository-local address and reports its public exposure without printing it.
+
+## Three identity checks
+
+1. Confirm the approved account and repository-local email policy. Keep the address private.
+2. Before creation compare effective `git var GIT_AUTHOR_IDENT` and `GIT_COMMITTER_IDENT` emails against that policy in the actual execution environment. Annotated Tags use the committer as tagger. Environment overrides and command options can change attribution.
+3. Inspect the resulting object. Run `preflight.py REPO --committed-only --ref refs/heads/BRANCH --new-commit HEAD --identity-policy noreply --format json` or use `--ref refs/tags/VERSION --new-tag refs/tags/VERSION` for an annotation. Substitute the chosen policy. Repeat for all newly created objects. Check actual names, attribution, tree, message and target privately. Stop before exposure if anything differs. A lightweight Tag has no tagger.
 
 ## Existing history
 
