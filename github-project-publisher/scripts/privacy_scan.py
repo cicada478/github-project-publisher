@@ -205,6 +205,43 @@ def add_redacted_finding(findings: list[Finding], code: str, rel: str, line: int
     ))
 
 
+def cargo_checksum_lines(lines: list[str]) -> set[int]:
+    """Match only the generated Cargo v3/v4 subset, including on Python 3.10."""
+    # Reject unfamiliar layouts as a whole. Never exempt a file or a free-form value.
+    checksums = set()
+    rows = iter(enumerate(lines, 1))
+    header = next((s for _, s in rows if s and not s.startswith("#")), "")
+    if header not in {"version = 3", "version = 4"}:
+        return set()
+    for _, line in rows:
+        if not line:
+            continue
+        if line != "[[package]]":
+            return set()
+        if not re.fullmatch(r'name = "[A-Za-z0-9_-]+"', next(rows, (0, ""))[1]):
+            return set()
+        if not re.fullmatch(r'version = "[0-9]+\.[0-9]+\.[0-9]+[-+A-Za-z0-9.]*"', next(rows, (0, ""))[1]):
+            return set()
+        number, field = next(rows, (0, ""))
+        if re.fullmatch(r'source = "registry\+https://[^"\\\s]+"', field):
+            number, field = next(rows, (0, ""))
+            if not re.fullmatch(r'checksum = "[0-9a-f]{64}"', field):
+                return set()
+            checksums.add(number)
+            _, field = next(rows, (0, ""))
+        if field == "dependencies = [":
+            for _, dependency in rows:
+                if dependency == "]":
+                    break
+                if not re.fullmatch(r' "[^"\\]+",', dependency):
+                    return set()
+            else:
+                return set()
+        elif field:
+            return set()
+    return checksums
+
+
 def scan_text_lines(
     lines: Iterable[str],
     rel: str,
@@ -218,6 +255,10 @@ def scan_text_lines(
     log_file = is_log_path(relative_path)
     source_file = suffix.lower() in SOURCE_EXTENSIONS
     config = config_kind(relative_path)
+    checksums = set()
+    if relative_path.name == "Cargo.lock" and code_prefix in {"", "history-", "staged-", "file-"}:
+        lines = list(lines)
+        checksums = cargo_checksum_lines(lines)
     for number, line in enumerate(lines, 1):
         if config and LOCAL_ENDPOINT.search(line):
             findings.append(Finding("advisory" if code_prefix == "history-" else "warning",
@@ -237,9 +278,9 @@ def scan_text_lines(
             if pattern.search(line):
                 add_redacted_finding(findings, f"{code_prefix}{code}", rel, number)
 
-        if any(valid_china_id(match.group(1)) for match in CHINA_ID_PATTERN.finditer(line)):
+        if number not in checksums and any(valid_china_id(match.group(1)) for match in CHINA_ID_PATTERN.finditer(line)):
             add_redacted_finding(findings, f"{code_prefix}personal-id-number", rel, number)
-        if any(valid_luhn(match.group(0)) for match in CARD_PATTERN.finditer(line)):
+        if number not in checksums and any(valid_luhn(match.group(0)) for match in CARD_PATTERN.finditer(line)):
             add_redacted_finding(findings, f"{code_prefix}payment-card-number", rel, number)
         if any(valid_iban(match.group(1)) for match in IBAN_PATTERN.finditer(line)):
             add_redacted_finding(findings, f"{code_prefix}bank-account-identifier", rel, number)
