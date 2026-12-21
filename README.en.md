@@ -17,7 +17,7 @@ A capable model can interpret project context. Written procedures still matter b
 3. **Verifiable results.** Support important claims with files, Git objects, actual test results or remote records. Distinguish verified, unverified and inapplicable items.
 4. **Work on demand.** Consult the relevant sections, run required checks and reuse valid results for unchanged inputs. Narrow tasks can skip unrelated work while retaining every applicable privacy, safety and authorization check.
 
-This source tree targets **v0.5.0**. See the [bilingual version notes](RELEASE_NOTES.md#v050-en) and [published downloads](https://github.com/cicada478/github-project-publisher/releases).
+This source tree targets **v0.5.1**. See the [bilingual version notes](RELEASE_NOTES.md#v051-en) and [published downloads](https://github.com/cicada478/github-project-publisher/releases).
 
 When goals conflict, **privacy, safety and authorization come first**, followed by verifiable results, consistent expression and on-demand execution.
 

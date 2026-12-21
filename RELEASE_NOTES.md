@@ -1,6 +1,46 @@
-# v0.5.0 — 发布前隐私审查与统一文档规范 / Pre-publication privacy checks and document standards
+# v0.5.1 — 修复 Cargo.lock 隐私误报 / Fix Cargo.lock privacy false positives
 
-**状态 / Status** · 本地候选版本，尚未发布 / Local candidate, unpublished
+[中文](#v051-zh) | [English](#v051-en)
+
+<a id="v051-zh"></a>
+
+## 中文
+
+本次补丁修复了 Rust 项目发布前隐私扫描中的误报。仍支持 Python 3.10 及以上版本，无需安装新依赖。
+
+### 本次更新
+
+#### 🐛 修复
+
+- 扫描工作区、暂存区和 Git 历史时，识别 Cargo.lock v3 和 v4 中符合标准格式的注册表依赖校验值，避免将其中的数字误判为银行卡号或身份证号。
+- 其他字段仍接受检查。遇到无法识别的锁文件格式时，扫描器会保留完整检查。
+
+### 验证与升级
+
+新增 4 项回归测试。在实际 Rust 启动器项目中复测，原有的 4 处误报已消除。下载并解压源码后，将其中的 github-project-publisher 子目录更新到本机技能目录，保留自己的本地修改。
+
+<a id="v051-en"></a>
+
+## English
+
+This patch fixes false positives during pre-publication privacy scans of Rust projects. Python 3.10 and later remain supported without new dependencies.
+
+### What's Changed
+
+#### 🐛 Fixes
+
+- Worktree, staged and Git history scans now recognize standard registry checksums in Cargo.lock v3 and v4. Digits inside these checksums no longer trigger payment card or personal ID alerts.
+- Other fields remain covered. Unrecognized lockfile layouts receive the full scan.
+
+### Verification and upgrade
+
+Four regression tests were added. Retesting a Rust launcher project confirmed that all four previous false positives were gone. Extract the source archive and update the github-project-publisher subdirectory in your local skills directory, preserving any local edits.
+
+[完整变更 / Full changelog](https://github.com/cicada478/github-project-publisher/compare/v0.5.0...v0.5.1)
+
+---
+
+# v0.5.0 — 发布前隐私审查与统一文档规范 / Pre-publication privacy checks and document standards
 
 [中文](#v050-zh) | [English](#v050-en)
 

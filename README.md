@@ -17,7 +17,7 @@
 3. **结果可验证**。重要结论应能追溯到文件、Git 对象、实际测试或远端记录。报告区分已验证、未验证与不适用，便于作者复核。
 4. **按需执行**。根据任务查阅相关章节，运行必要检查，复用输入未变的有效结果。范围缩小时可以省去无关操作，涉及隐私、安全和授权的必查项始终保留。
 
-当前源码为 **v0.5.0**，详见[双语版本记录](RELEASE_NOTES.md#v050-zh)。已发布的下载包见 [GitHub Releases](https://github.com/cicada478/github-project-publisher/releases)。
+当前源码为 **v0.5.1**，详见[双语版本记录](RELEASE_NOTES.md#v051-zh)。已发布的下载包见 [GitHub Releases](https://github.com/cicada478/github-project-publisher/releases)。
 
 发生冲突时，**隐私、安全与授权始终排第一**，其次是结果可验证、表达统一，最后才是按需执行。
 
